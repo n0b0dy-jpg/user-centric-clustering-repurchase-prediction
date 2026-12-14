@@ -80,7 +80,9 @@ Descriptive association, not a causal effect. Cross-space ARI between RFM and be
 ├── notebooks/
 │   ├── 04_mlp_advanced_model.ipynb
 │   └── legacy_synthetic_data/  # first-pass notebooks, superseded (kept for history)
+├── scripts/run_all.py          # one-command reproduction of the whole workflow
 ├── docs/
+│   ├── CONTRIBUTING.md
 │   ├── DATA_DICTIONARY.md
 │   ├── DATA_PROVENANCE.md
 │   ├── MEMBER_C_METHODS.md
@@ -121,6 +123,36 @@ python src/modelling/03_experiment_matrix.py
 
 Rebuilding the splits from the raw workbook is documented in `docs/DATA_PROVENANCE.md`
 (`src/data/00_clean_raw.py`, then `src/data/01_build_real_data.py`).
+
+### One command for the whole workflow
+
+```bash
+python scripts/run_all.py                  # clustering → MLP ablations → Member B matrix → pytest
+python scripts/run_all.py --skip-modelling # skip the 54-configuration matrix
+python scripts/run_all.py --only tests     # just re-check the committed artefacts
+```
+
+## Tests
+
+`pytest -q` re-checks the committed artefacts against the numbers in this README and in the
+third project report, without retraining anything:
+
+| Test module | What it pins down |
+|---|---|
+| `tests/test_data_splits.py` | 1,902 / 408 / 408 customers, zero overlap, binary target, ≈71% positives, no missing model features |
+| `tests/test_clustering_outputs.py` | `K = 2`, 641 / 1,261 customers, 90.95% / 60.67% repurchase rates, silhouette 0.4432, 5% cluster-size rule, leakage guards recorded in metadata |
+| `tests/test_mlp_ablations.py` | five feature sets, the reported test ROC-AUC / PR-AUC per ablation, validation-selected threshold, probability outputs for all 408 test customers, best configuration = RFM + behaviour + distances |
+| `tests/test_modelling_outputs.py` | 6 feature sets × 3 learners × 3 imbalance treatments = 54 configurations, the selected configuration (test AUC 0.7207, CI 0.6706–0.7700), the all-positive baseline |
+| `tests/test_repository_consistency.py` | layout, documentation, legacy-notebook isolation, README numbers and run commands, dependency list |
+
+## Environment used for the committed results
+
+- Python 3.13.3, `torch` 2.15.0 (CPU), scikit-learn 1.8, pandas 3.0, numpy 2.2 — all seeds fixed at 42
+- Clustering and the five MLP ablations are deterministic on CPU; `scripts/run_all.py`
+  reproduces the committed `outputs/` files (verified 2026-12-14: identical `metrics.json`
+  and `run_summary.json`, max |Δ| = 0.0 across the ablation table)
+
+Contribution rules and the workflow for adding experiments are in `docs/CONTRIBUTING.md`.
 
 ## Notes
 

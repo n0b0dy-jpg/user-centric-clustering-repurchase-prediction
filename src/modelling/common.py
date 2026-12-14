@@ -247,8 +247,11 @@ def summarise_cv(fold_df: pd.DataFrame) -> dict[str, float]:
 
 # ------------------------------------------------------------------ 输出
 def output_dir(sub: str = "") -> Path:
-    base = Path(globals().get("__file__", Path.cwd())).resolve().parent
-    out = base / "outputs" / sub
+    """Results directory inside the repository (``outputs/modelling``), not next to the code."""
+    here = Path(globals().get("__file__", Path.cwd())).resolve().parent
+    root = next((p for p in [here, here.parent, here.parent.parent]
+                 if (p / "outputs").is_dir() and (p / "src").is_dir()), here)
+    out = root / "outputs" / "modelling" / sub
     out.mkdir(parents=True, exist_ok=True)
     return out
 

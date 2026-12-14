@@ -11,3 +11,5 @@ Thumbs.db
 # scratch outputs written when the notebooks are executed
 output/
 cluster_assignments.csv
+# local reproducibility runs
+_verify/
