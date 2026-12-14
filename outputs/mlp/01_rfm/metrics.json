@@ -1,0 +1,43 @@
+{
+  "experiment": "01_rfm",
+  "features": [
+    "Recency",
+    "Frequency",
+    "Monetary"
+  ],
+  "input_dimension_after_encoding": 3,
+  "best_epoch": 51,
+  "best_validation_roc_auc": 0.7392050245703818,
+  "validation_best_f1_for_threshold_selection": 0.8304597701149425,
+  "validation_metrics_at_selected_threshold": {
+    "threshold": 0.49499999999999994,
+    "accuracy": 0.7107843137254902,
+    "balanced_accuracy": 0.5042016806722689,
+    "precision": 0.7100737100737101,
+    "recall": 1.0,
+    "f1": 0.8304597701149425,
+    "roc_auc": 0.7392050245703818,
+    "pr_auc_average_precision": 0.8872333859453458,
+    "tn": 1,
+    "fp": 118,
+    "fn": 0,
+    "tp": 289
+  },
+  "test_metrics_at_validation_selected_threshold": {
+    "threshold": 0.49499999999999994,
+    "accuracy": 0.7107843137254902,
+    "balanced_accuracy": 0.5,
+    "precision": 0.7107843137254902,
+    "recall": 1.0,
+    "f1": 0.830945558739255,
+    "roc_auc": 0.7038866160140269,
+    "pr_auc_average_precision": 0.8656682311993559,
+    "tn": 0,
+    "fp": 118,
+    "fn": 0,
+    "tp": 290
+  },
+  "device": "cpu",
+  "seed": 42,
+  "protocol": "scaler fit on train; early stopping on validation ROC-AUC; threshold selected on validation F1; test evaluated once"
+}

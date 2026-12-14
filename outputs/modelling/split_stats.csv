@@ -1,0 +1,4 @@
+split,rows,positives,pos_rate,id_min,id_max
+train,1902,1348,0.7087,12346,18287
+val,408,289,0.7083,12355,18270
+test,408,290,0.7108,12347,18272

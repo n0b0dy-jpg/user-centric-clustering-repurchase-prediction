@@ -1,0 +1,46 @@
+{
+  "experiment": "04_rfm_cluster_distances",
+  "features": [
+    "Recency",
+    "Frequency",
+    "Monetary",
+    "Cluster_Distance_0",
+    "Cluster_Distance_1",
+    "Cluster_Distance_Min"
+  ],
+  "input_dimension_after_encoding": 6,
+  "best_epoch": 78,
+  "best_validation_roc_auc": 0.7469686836672385,
+  "validation_best_f1_for_threshold_selection": 0.8299120234604106,
+  "validation_metrics_at_selected_threshold": {
+    "threshold": 0.43499999999999994,
+    "accuracy": 0.7156862745098039,
+    "balanced_accuracy": 0.52743450321305,
+    "precision": 0.7201017811704835,
+    "recall": 0.9792387543252595,
+    "f1": 0.8299120234604106,
+    "roc_auc": 0.7469686836672385,
+    "pr_auc_average_precision": 0.8886813316744601,
+    "tn": 9,
+    "fp": 110,
+    "fn": 6,
+    "tp": 283
+  },
+  "test_metrics_at_validation_selected_threshold": {
+    "threshold": 0.43499999999999994,
+    "accuracy": 0.7107843137254902,
+    "balanced_accuracy": 0.5201052016364699,
+    "precision": 0.7193877551020408,
+    "recall": 0.9724137931034482,
+    "f1": 0.8269794721407625,
+    "roc_auc": 0.7090590298071303,
+    "pr_auc_average_precision": 0.8646883241417185,
+    "tn": 8,
+    "fp": 110,
+    "fn": 8,
+    "tp": 282
+  },
+  "device": "cpu",
+  "seed": 42,
+  "protocol": "scaler fit on train; early stopping on validation ROC-AUC; threshold selected on validation F1; test evaluated once"
+}

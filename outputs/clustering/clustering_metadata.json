@@ -1,0 +1,14 @@
+{
+  "feature_cols": [
+    "Recency",
+    "Frequency",
+    "Monetary"
+  ],
+  "selected_k": 2,
+  "random_state": 42,
+  "fit_scope": "train split only",
+  "feature_transform": "log1p",
+  "minimum_cluster_share_guard": 0.05,
+  "label_excluded": true,
+  "customer_id_excluded": true
+}

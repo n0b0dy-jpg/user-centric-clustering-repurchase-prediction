@@ -1,0 +1,18 @@
+{
+  "mode": "rfm",
+  "selected_k": 2,
+  "train_rows": 1902,
+  "validation_rows": 408,
+  "test_rows": 408,
+  "cluster_counts_train": {
+    "0": 641,
+    "1": 1261
+  },
+  "repurchase_rates_train_by_cluster": {
+    "0": 0.9095,
+    "1": 0.6067
+  },
+  "validation_customer_overlap": 0,
+  "test_customer_overlap": 0,
+  "fit_scope": "KMeans and StandardScaler fitted on train only"
+}
