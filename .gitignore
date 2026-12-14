@@ -13,3 +13,6 @@ output/
 cluster_assignments.csv
 # local reproducibility runs
 _verify/
+# raw data: 43.5 MB workbook and its cleaned intermediate are not committed
+online_retail_II*.xlsx
+retail_clean.csv

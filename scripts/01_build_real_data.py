@@ -4,6 +4,7 @@ Observation window: 2010-12-01 .. 2011-06-01  -> RFM + behavioural features
 Prediction window : 2011-06-01 .. 2011-12-10  -> repurchase label (0/1)
 Split 70/15/15 stratified; scaler and SMOTE fitted on TRAIN only.
 """
+import argparse, os
 import pandas as pd, numpy as np, warnings
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -16,9 +17,19 @@ SEED = 42
 OBS_START = pd.Timestamp("2010-12-01")
 OBS_END = pd.Timestamp("2011-06-01")
 PRED_END = pd.Timestamp("2011-12-10")
-OUT = r"C:\Users\Lenovo\WorkBuddy\2026-11-23-13-59-27\NewDataset"
 
-o = pd.read_csv(OUT + r"\retail_clean.csv", parse_dates=["InvoiceDate"])
+parser = argparse.ArgumentParser(description="Build features and the 70/15/15 split.")
+parser.add_argument("--input-dir", default=".",
+                    help="folder holding retail_clean.csv (default: current directory)")
+parser.add_argument("--output-dir", default=os.path.join("data", "splits"),
+                    help="folder for train_70 / val_15 / test_15 / SMOTE copy")
+args = parser.parse_args()
+
+SRC = os.path.join(args.input_dir, "retail_clean.csv")
+OUT = args.output_dir
+os.makedirs(OUT, exist_ok=True)
+
+o = pd.read_csv(SRC, parse_dates=["InvoiceDate"])
 obs = o[(o.InvoiceDate >= OBS_START) & (o.InvoiceDate < OBS_END)].copy()
 pred = o[(o.InvoiceDate >= OBS_END) & (o.InvoiceDate <= PRED_END)].copy()
 
@@ -85,7 +96,7 @@ val = f.iloc[va_i].reset_index(drop=True)
 test = f.iloc[te_i].reset_index(drop=True)
 
 for name, df in [("train_70", train), ("val_15", val), ("test_15", test)]:
-    df.to_csv(OUT + "\\" + name + ".csv", index=False)
+    df.to_csv(os.path.join(OUT, name + ".csv"), index=False)
 
 # scaler + SMOTE on TRAIN ONLY
 scaler = StandardScaler().fit(train[RFM + NEW])
@@ -95,7 +106,7 @@ k = max(1, min(5, int(min(train[LABEL].sum(), len(train) - train[LABEL].sum())) 
 Xr, yr = SMOTE(random_state=SEED, k_neighbors=k).fit_resample(tr_scaled[RFM + NEW], tr_scaled[LABEL])
 smote = pd.DataFrame(Xr, columns=RFM + NEW)
 smote[LABEL] = yr
-smote.to_csv(OUT + r"\train_70_smote_scaled.csv", index=False)
+smote.to_csv(os.path.join(OUT, "train_70_smote_scaled.csv"), index=False)
 
 # ---- evidence ----
 print("=== produced files ===")

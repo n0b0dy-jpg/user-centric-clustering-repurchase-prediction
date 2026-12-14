@@ -11,9 +11,9 @@ from conftest import ROOT
 def test_repository_layout_exists():
     for relative in [
         "README.md", "requirements.txt", "data/splits", "src/clustering",
-        "src/prediction", "src/evaluation", "src/modelling", "src/data",
+        "src/prediction", "src/evaluation", "src/modelling",
         "outputs/clustering", "outputs/mlp", "outputs/modelling",
-        "notebooks", "docs", "docs/reports", "tests",
+        "notebooks", "scripts", "docs", "docs/reports", "tests",
     ]:
         assert (ROOT / relative).exists(), relative
 
@@ -30,7 +30,9 @@ def test_legacy_notebooks_are_isolated_from_the_current_pipeline():
 def test_documentation_covers_the_report_requirements():
     for relative in [
         "docs/DATA_DICTIONARY.md",
-        "docs/DATA_PROVENANCE.md",
+        "docs/Dataset_Provenance.md",
+        "scripts/00_clean_raw.py",
+        "scripts/01_build_real_data.py",
         "docs/MEMBER_C_METHODS.md",
         "docs/REPRODUCIBILITY.md",
         "docs/reports/Third_Progress_Report.pdf",

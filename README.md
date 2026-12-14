@@ -66,9 +66,8 @@ Descriptive association, not a causal effect. Cross-space ARI between RFM and be
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   └── splits/                 # customer-level train / val / test CSV (Member A)
+│   └── splits/                 # train_70 / val_15 / test_15 + SMOTE-scaled training copy
 ├── src/
-│   ├── data/                   # 00_clean_raw.py, 01_build_real_data.py (Member A)
 │   ├── clustering/             # leakage-safe RFM K-Means + profiling (Member C)
 │   ├── prediction/             # PyTorch MLP and the five ablations (Member C)
 │   ├── evaluation/             # majority-class baseline (Member C)
@@ -80,11 +79,15 @@ Descriptive association, not a causal effect. Cross-space ARI between RFM and be
 ├── notebooks/
 │   ├── 04_mlp_advanced_model.ipynb
 │   └── legacy_synthetic_data/  # first-pass notebooks, superseded (kept for history)
-├── scripts/run_all.py          # one-command reproduction of the whole workflow
+├── scripts/
+│   ├── 00_clean_raw.py         # raw workbook -> cleaned transactions (Member A)
+│   ├── 01_build_real_data.py   # features, label, 70/15/15 splits (Member A)
+│   ├── run_all.py              # one-command reproduction of the whole workflow
+│   └── README.md
 ├── docs/
 │   ├── CONTRIBUTING.md
 │   ├── DATA_DICTIONARY.md
-│   ├── DATA_PROVENANCE.md
+│   ├── Dataset_Provenance.md
 │   ├── MEMBER_C_METHODS.md
 │   ├── REPRODUCIBILITY.md
 │   └── reports/
@@ -121,8 +124,8 @@ python src/modelling/02_recluster.py
 python src/modelling/03_experiment_matrix.py
 ```
 
-Rebuilding the splits from the raw workbook is documented in `docs/DATA_PROVENANCE.md`
-(`src/data/00_clean_raw.py`, then `src/data/01_build_real_data.py`).
+Rebuilding the splits from the raw workbook is documented in `docs/Dataset_Provenance.md`
+(`scripts/00_clean_raw.py`, then `scripts/01_build_real_data.py`).
 
 ### One command for the whole workflow
 

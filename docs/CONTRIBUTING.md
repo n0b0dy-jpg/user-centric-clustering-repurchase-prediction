@@ -4,7 +4,7 @@
 
 | Area | Owner | Paths |
 |---|---|---|
-| Data cleaning, windows, RFM + behavioural features, splits | Member A | `src/data/`, `data/splits/`, `docs/DATA_PROVENANCE.md`, `docs/DATA_DICTIONARY.md` |
+| Data cleaning, windows, RFM + behavioural features, splits | Member A | `scripts/00_clean_raw.py`, `scripts/01_build_real_data.py`, `data/splits/`, `docs/Dataset_Provenance.md`, `docs/DATA_DICTIONARY.md` |
 | Traditional modelling, CV, statistical diagnostics | Member B | `src/modelling/`, `outputs/modelling/` |
 | RFM clustering, cluster features, PyTorch MLP | Member C | `src/clustering/`, `src/prediction/`, `src/evaluation/`, `outputs/clustering/`, `outputs/mlp/` |
 

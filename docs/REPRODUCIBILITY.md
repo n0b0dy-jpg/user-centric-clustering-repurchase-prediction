@@ -38,11 +38,11 @@ CPU-only is enough for these models).
 
 ## Rebuild from the raw workbook
 
-1. Put the UCI Online Retail II workbook next to `src/data/` and run
-   `python src/data/00_clean_raw.py`, then `python src/data/01_build_real_data.py`.
-2. The scripts write `train_70.csv`, `val_15.csv`, `test_15.csv` (and the SMOTE-scaled
-   training copy used by Member B) — see `docs/DATA_PROVENANCE.md` for the exact rules.
-3. Copy the three splits into `data/splits/`. Never feed the SMOTE-expanded CSV to
+1. Download `online_retail_II.xlsx` and put it in the repository root, then run
+   `python scripts/00_clean_raw.py`, then `python scripts/01_build_real_data.py`.
+2. The scripts write `train_70.csv`, `val_15.csv`, `test_15.csv` straight into
+   `data/splits/`, plus the SMOTE-scaled training copy used by Member B — see
+   `docs/Dataset_Provenance.md` for the exact rules. Never feed the SMOTE-expanded CSV to
    K-Means.
 
 ## Re-run the whole workflow
@@ -86,6 +86,17 @@ successful run is evidence that the repository and the report still agree.
 - Member B's audit and re-clustering reproduced their committed tables; the
   54-configuration matrix was re-run from the same splits
 - `pytest -q` → 39 passed
+
+**2026-12-14 (later)** — Member A's delivery was merged: the data scripts now live in
+`scripts/` and write into `data/splits/` (their hard-coded `C:\Users\Lenovo\...` output path
+was removed in favour of `--input-dir` / `--output-dir`), and
+`data/splits/train_70_smote_scaled.csv` was added. Re-running the scaler + SMOTE step from
+the committed `train_70.csv` reproduces that file exactly: 2,696 × 24, 50/50 label balance,
+max |Δ| = 5e-15 over 23 numeric columns.
+
+The two upstream steps (`00_clean_raw.py`, `01_build_real_data.py`) were **not** re-executed
+here because the 43.5 MB `online_retail_II.xlsx` is not committed; the committed splits are
+the inputs every other check starts from. Test suite after the merge: **45 passed**.
 
 ## Provenance cautions
 
