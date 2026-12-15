@@ -13,7 +13,8 @@ def build_cluster_profile(train_clustered: pd.DataFrame, feature_cols: list[str]
     return agg.reset_index()
 
 def make_plots(selection: pd.DataFrame, train_clustered: pd.DataFrame,
-               feature_cols: list[str], output_dir: str | Path, random_state: int = 42):
+               feature_cols: list[str], output_dir: str | Path, random_state: int = 42,
+               artifacts=None):
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     # Elbow and silhouette curves
@@ -38,18 +39,32 @@ def make_plots(selection: pd.DataFrame, train_clustered: pd.DataFrame,
     plt.close(fig)
 
     # PCA is for visualization only; it does not determine the K-Means fit.
-    X = train_clustered[feature_cols].to_numpy()
+    # Project the SAME log1p + standardised space the K-Means model was fitted on,
+    # otherwise raw Monetary outliers dominate PC1 and squash the plot.
     from sklearn.preprocessing import StandardScaler
-    X_scaled = StandardScaler().fit_transform(X)
+    if artifacts is not None:
+        raw = train_clustered[feature_cols]
+        X = artifacts.scaler.transform(np.log1p(raw) if artifacts.log1p_features else raw)
+    else:
+        X = StandardScaler().fit_transform(train_clustered[feature_cols])
     pca = PCA(n_components=2, random_state=random_state)
-    coords = pca.fit_transform(X_scaled)
-    fig, ax = plt.subplots(figsize=(8, 6))
-    sc = ax.scatter(coords[:, 0], coords[:, 1], c=train_clustered["Cluster_ID"],
-                    cmap="tab10", s=16, alpha=.7)
-    ax.set_xlabel("PC1")
-    ax.set_ylabel("PC2")
-    ax.set_title("Customer Segments (PCA projection; train split)")
-    fig.colorbar(sc, ax=ax, label="Cluster ID")
+    coords = pca.fit_transform(X)
+    labels = train_clustered["Cluster_ID"].to_numpy()
+    cmap = plt.get_cmap("tab10")
+    fig, ax = plt.subplots(figsize=(7, 5))
+    for cid in sorted(np.unique(labels)):
+        mask = labels == cid
+        share = 100 * mask.mean()
+        rate = 100 * train_clustered.loc[mask, "Repurchase_Label"].mean()
+        ax.scatter(coords[mask, 0], coords[mask, 1], s=14, alpha=.6,
+                   color=cmap(int(cid) % 10),
+                   label=f"Cluster {cid}: n={int(mask.sum()):,} ({share:.0f}%), "
+                         f"repurchase {rate:.1f}%")
+    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}% of variance)")
+    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}% of variance)")
+    ax.set_title("Customer segments in the fitted log1p-RFM space (train)")
+    ax.grid(alpha=.2)
+    ax.legend(frameon=False, fontsize=8, loc="best")
     fig.tight_layout()
     fig.savefig(out / "cluster_pca_train.png", dpi=180)
     plt.close(fig)

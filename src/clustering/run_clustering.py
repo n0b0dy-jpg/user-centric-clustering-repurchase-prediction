@@ -53,7 +53,8 @@ def main():
             })
     pd.DataFrame(outcome_rows).to_csv(out / "cluster_outcome_summary.csv", index=False)
     save_artifacts(artifacts, out)
-    make_plots(artifacts.selection_table, train_out, artifacts.feature_cols, out, args.random_state)
+    make_plots(artifacts.selection_table, train_out, artifacts.feature_cols, out,
+               args.random_state, artifacts=artifacts)
 
     summary = {
         "mode": args.mode, "selected_k": artifacts.selected_k,
