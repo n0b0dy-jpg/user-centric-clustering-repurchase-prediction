@@ -4,9 +4,9 @@ Customer-level repeat-purchase prediction on **UCI Online Retail II**: segment c
 leakage-safe K-Means, then test whether behavioural features and cluster-derived features improve
 a supervised repurchase classifier.
 
-- **Member A** — data cleaning, observation/prediction windows, RFM + 20 behavioural features, splits
-- **Member B** — traditional modelling: 54-configuration experiment matrix, CV, bootstrap, permutation, McNemar
-- **Member C** — RFM K-Means segmentation, cluster features, PyTorch MLP ablations
+- **Wang Shiyu (Member A)** — data cleaning, observation/prediction windows, RFM + 20 behavioural features, splits
+- **Ren Tianyi (Member B)** — traditional modelling: 54-configuration experiment matrix, CV, bootstrap, permutation, McNemar
+- **Wang Meiyi (Member C)** — RFM K-Means segmentation, cluster features, PyTorch MLP ablations
 
 📄 **Final two-page report:** [`docs/reports/final/Final_Project_Report.pdf`](docs/reports/final/Final_Project_Report.pdf)
 — its figures are rebuilt from `outputs/` by `docs/reports/final/make_figs.py`, and
