@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final Project Report — Customer Segmentation and Repeat-Purchase Prediction</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 9mm 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.5pt; line-height: 1.32; color: #1b2733;
+    -webkit-font-smoothing: antialiased;
+  }
+  p { margin: 0 0 1.9mm 0; text-align: justify; hyphens: auto; }
+  h1 { font-size: 16pt; line-height: 1.15; margin: 0 0 1.6mm 0; letter-spacing: -0.3px; }
+  h2 {
+    font-size: 8.4pt; text-transform: uppercase; letter-spacing: 0.09em;
+    color: #1f6fb4; margin: 2.7mm 0 1.1mm 0; padding-bottom: 0.6mm;
+    border-bottom: 0.6pt solid #cfdae6; break-after: avoid;
+  }
+  h2 .num { color: #9fb2c4; margin-right: 1.2mm; }
+  .masthead { border-bottom: 1.6pt solid #1b2733; padding-bottom: 2.4mm; margin-bottom: 2.6mm; }
+  .kicker {
+    font-size: 7pt; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #7b8794; margin-bottom: 1.2mm;
+  }
+  .sub { font-size: 9.2pt; color: #42505d; margin: 0 0 1.8mm 0; }
+  .meta { font-size: 7.4pt; color: #5b6b7a; display: flex; gap: 4mm; flex-wrap: wrap; }
+  .meta b { color: #1b2733; font-weight: 600; }
+  .repo {
+    font-family: Consolas, "SF Mono", monospace; font-size: 7.3pt;
+    background: #eef3f8; border: 0.5pt solid #cfdae6; border-radius: 1.2mm;
+    padding: 0.7mm 1.6mm; color: #17557f; text-decoration: none;
+  }
+  figure { margin: 0 0 1.5mm 0; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 7pt; color: #6b7a89; margin-top: 0.9mm; line-height: 1.25; }
+  .cols { column-count: 2; column-gap: 6.5mm; }
+  .full { column-span: all; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin: 0 0 1.4mm 0; break-inside: avoid; }
+  th, td { padding: 0.75mm 1.1mm; text-align: right; border-bottom: 0.4pt solid #e2e9f0; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { border-bottom: 0.9pt solid #9fb2c4; color: #42505d; font-weight: 600; }
+  tbody tr.hl td { background: #f6efe8; font-weight: 600; }
+  tfoot td { font-size: 7pt; color: #6b7a89; text-align: left; border: none; padding-top: 0.6mm; }
+  .cap { font-size: 6.9pt; color: #6b7a89; margin: -0.4mm 0 2mm 0; line-height: 1.25; }
+  ul { margin: 0 0 2.2mm 0; padding-left: 3.4mm; }
+  li { margin-bottom: 1mm; text-align: justify; }
+  .kv { font-weight: 600; color: #1b2733; }
+  .note {
+    background: #f4f7fa; border-left: 1.6pt solid #1f6fb4;
+    padding: 1.6mm 2mm; font-size: 7.8pt; margin: 0 0 2.4mm 0; break-inside: avoid;
+  }
+  .footer {
+    margin-top: 2.6mm; padding-top: 1.4mm;
+    border-top: 0.6pt solid #cfdae6; font-size: 6.9pt; color: #6b7a89;
+    overflow-wrap: anywhere;
+  }
+  .footer code { font-family: Consolas, monospace; font-size: 6.8pt; color: #1b2733; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="kicker">3.1 Machine Learning · Final Project Report</div>
+  <h1>Who will buy again? Customer segmentation and repeat-purchase prediction</h1>
+  <p class="sub">A leakage-safe pipeline over 805,549 retail transactions, with an honest audit of whether
+  unsupervised segments actually improve prediction.</p>
+  <div class="meta">
+    <span><b>Members</b> A — data · B — modelling &amp; evaluation · C — clustering, neural models, integration</span>
+    <span><b>Dataset</b> UCI Online Retail II (Chen, 2012)</span>
+    <span><b>Code</b> <a class="repo" href="https://github.com/n0b0dy-jpg/user-centric-clustering-repurchase-prediction">github.com/n0b0dy-jpg/user-centric-clustering-repurchase-prediction</a></span>
+  </div>
+</div>
+
+<figure>
+  <img src="fig_pipeline.png" alt="End-to-end pipeline">
+  <figcaption><b>Figure 1.</b> End-to-end pipeline. Every fitted object (scaler, K-Means, SMOTE, threshold)
+  is estimated on training data only; validation selects the configuration and the test split is scored once.
+  Owners of each stage are marked A/B/C.</figcaption>
+</figure>
+
+<div class="cols">
+
+<h2><span class="num">1</span>Overview and problem</h2>
+<p>For a non-contractual retailer, a repeat purchase is the cheapest revenue available, yet most of the
+customer base is dormant at any point in time. The project asks three questions on real transaction
+logs. <b>Q1</b> — what natural customer segments exist, and do they behave differently? <b>Q2</b> — can
+we predict, from behaviour in one window, who will purchase again in the next? <b>Q3</b> — does adding
+unsupervised segment information actually improve that prediction?</p>
+<p>Data is the UCI <i>Online Retail II</i> dataset (Chen, 2012; DOI 10.24432/C5CG6D, CC BY 4.0): two
+years of invoices from a UK online gift retailer. After removing missing customer identifiers, returns
+(quantity ≤ 0) and zero-value lines, <b>805,549</b> transactions from <b>5,878</b> customers remain. The
+modelling cohort is the <b>2,718</b> customers active in the observation window, because a customer with
+no observable behaviour cannot be described or scored.</p>
+
+<h2><span class="num">2</span>Data, target and protocol</h2>
+<p><span class="kv">Temporal design.</span> Predictors come from 2010-12-01 → 2011-06-01; the binary
+target (any purchase between 2011-06-01 and 2011-12-10) is built from the future window only, so no
+post-cut-off information can leak into the features.</p>
+<p><span class="kv">Features.</span> Three RFM variables (recency in days, invoice count, spend) plus 20
+behavioural variables: order-value distribution, quantities, distinct products, unit-price statistics,
+active days, tenure, recent orders and spend, active-day ratio, high-value orders, UK share and the mean
+gap between active days — 23 predictors in total.</p>
+<p><span class="kv">Splits.</span> Stratified 70/15/15 at customer level with <b>zero overlap</b>:
+1,902 train / 408 validation / 408 test, positive rate 70.9% / 70.8% / 71.1%. Duplicate identifiers,
+missing values and infinities are checked by the test suite rather than assumed.</p>
+<div class="note"><b>Leakage contract.</b> Standardisation, K-Means, SMOTE and every decision threshold
+are fitted inside the training data (or inside training folds). Validation chooses the configuration;
+the test split is evaluated once and never used for selection.</div>
+
+<h2><span class="num">3</span>Models</h2>
+<p><span class="kv">3.1 Customer segmentation (C).</span> RFM is heavily right-skewed, so features are
+<code>log1p</code>-transformed and standardised before K-Means is fitted on the 1,902 training customers.
+<i>k</i> is chosen from 2–8 by silhouette, subject to a <b>5% minimum cluster-size guard</b> that rejects
+solutions built on one extreme outlier. The fitted model then assigns every validation and test customer
+and exports two usable signals: the cluster ID and the vector of centroid distances.</p>
+<p><span class="kv">3.2 Neural model (C).</span> A compact MLP — 64 → 32 → 1, ReLU, dropout 0.20, AdamW
+(lr 1e-3, weight decay 1e-4), BCE-with-logits, batch 64, at most 150 epochs. Early stopping uses
+validation ROC-AUC (patience 18); the decision threshold is the validation-F1 optimum. Five input
+ablations isolate the contribution of behaviour and of segmentation: RFM; RFM + behaviour; RFM + cluster
+ID; RFM + centroid distances; RFM + behaviour + distances.</p>
+<p><span class="kv">3.3 Comparison matrix (B).</span> 54 configurations = 6 feature sets (RFM, RFM +
+behaviour, four cluster encodings) × 3 learners (logistic regression, random forest, MLP) × 3 imbalance
+treatments (none, class weighting, SMOTE). Each is screened with 5-fold cross-validation, scored on
+validation, and the selected configuration is reported on test with 1,000-resample bootstrap intervals,
+a McNemar test against the RFM baseline and a 100-shuffle permutation null.</p>
+
+<h2><span class="num">4</span>Final results</h2>
+<figure>
+  <img src="fig_ablation.png" alt="MLP ablation">
+  <figcaption><b>Figure 2.</b> Five-way MLP input ablation on the 408 held-out customers: bars are test
+  ROC-AUC (chance = 0.50); test PR-AUC in the same order is 0.866 / 0.873 / 0.856 / 0.865 / 0.879.
+  Behaviour adds most of the gain; a cluster ID alone <i>hurts</i>.</figcaption>
+</figure>
+<p>Across the five ablations (test ROC-AUC 0.704 / 0.728 / 0.696 / 0.709 / 0.735, in the order of
+Figure 2), behaviour is what lifts ranking quality (+0.025 over RFM). Cluster distances add +0.005
+alone and +0.007 on top of behaviour; a cluster ID alone costs 0.008 AUC, because it replaces a
+continuous position in RFM space with a coarse two-level label. The best single-run MLP is RFM +
+behaviour + distance at 0.735 AUC / 0.879 PR-AUC.</p>
+<figure>
+  <img src="fig_clusters.png" alt="Cluster sizes and repurchase rates">
+  <figcaption><b>Figure 3.</b> The selected two-segment solution on the training split: sizes and
+  observed repurchase rates.</figcaption>
+</figure>
+<p><span class="kv">Segmentation.</span> Candidates k = 2–8 are scored; the 5% size guard removes k = 7 and
+k = 8, and silhouette <b>0.4432</b> selects <b>k = 2</b> (next best: 0.359 at k = 4). The segments are
+641 customers (33.7%) with 90.95% repurchase and 1,261 (66.3%) with 60.67% — a 30-point behavioural gap
+(χ² = 187, p &lt; 1e-40, descriptive only). The smaller segment is recent, frequent and high-spending;
+the larger one is older and low-value.</p>
+<p><span class="kv">Wider matrix.</span> The validation-selected configuration is cluster-distance
+features + MLP + SMOTE: validation AUC 0.7609, <b>test AUC 0.7207</b> (95% CI 0.6706–0.7700), F1 0.6937.
+Logistic regression on RFM alone scores 0.7015 and RFM + behaviour 0.7260 — i.e. the selected model does
+not beat behavioural features, and McNemar against the RFM baseline is not significant (p = 0.057).
+The 100-shuffle permutation null sits at AUC 0.503, so the signal is real but modest.</p>
+<table>
+  <thead><tr><th>Configuration (test, n = 408)</th><th>AUC</th><th>95% CI</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td>Cluster distance + MLP + SMOTE <i>(selected)</i></td><td>0.7207</td><td>0.671–0.770</td></tr>
+    <tr><td>RFM + behaviour · LR</td><td>0.7260</td><td>0.676–0.774</td></tr>
+    <tr><td>RFM · LR (reference)</td><td>0.7015</td><td>0.647–0.753</td></tr>
+    <tr><td>All-positive baseline</td><td>0.5000</td><td>—</td></tr>
+  </tbody>
+  <tfoot><tr><td colspan="3">Bootstrap intervals, 1,000 resamples. The selected model's interval overlaps both
+  references, so the ranking is not statistically separated.</td></tr></tfoot>
+</table>
+<figure>
+  <img src="fig_roc.png" alt="ROC curves">
+  <figcaption><b>Figure 4.</b> Test ROC for three MLP ablations. The curves are nearly coincident:
+  behaviour and distances shift the operating point rather than change the model's regime.</figcaption>
+</figure>
+<div class="note"><b>Answer to Q3.</b> Segmentation is descriptively strong and operationally useful for
+targeting, but it does not add a reliable <i>predictive</i> gain once behavioural features are present.
+We report that negative result rather than tuning until the cluster features win.</div>
+<p><span class="kv">Reproducibility.</span> The repository contains the splits, all code, all committed
+artefacts, and <b>45 automated checks</b> that re-verify every number quoted here (split sizes and
+overlap, cluster counts and rates, silhouette, all five ablations, the 54-configuration matrix, the
+all-positive baseline and the README's headline figures). <code>pytest -q</code> runs in under 10 s;
+<code>python scripts/run_all.py</code> rebuilds the whole workflow. On a clean clone the clustering
+summary and all five <code>metrics.json</code> files reproduce exactly (max |Δ| = 0.0).</p>
+
+<h2><span class="num">5</span>Difficulties and how we addressed them</h2>
+<ul>
+  <li><b>A dead end we abandoned.</b> The second report ran on a synthetic dataset whose signal did not
+  exist: every model sat at AUC ≈ 0.50 and clustering produced three meaningless groups. We moved to
+  real transactions, kept the temporal design, and documented the old notebooks as superseded so their
+  numbers cannot be quoted by accident.</li>
+  <li><b>Skewed monetary values produced a degenerate cluster.</b> Raw K-Means reached a flattering
+  silhouette by isolating one extreme customer. <code>log1p</code>, standardisation and the 5% size
+  guard removed that failure mode — and the same imbalance of scale had silently distorted our PCA plot,
+  which we now draw in the fitted space.</li>
+  <li><b>Accuracy and F1 are traps at 71% positives.</b> An all-positive classifier scores F1 0.8309
+  with AUC 0.50, so we lead with ROC-AUC, PR-AUC and balanced accuracy and keep F1 as a
+  threshold-dependent business metric.</li>
+  <li><b>Selection optimism.</b> The chosen configuration scored 0.7609 on validation but 0.7207 on
+  test; we quote the test figure with its interval and treat validation as selection evidence only.</li>
+  <li><b>Repository drift.</b> Duplicated and outdated files, including stale synthetic outputs, had
+  accumulated across members. We rebuilt one structure and pinned every headline number with tests, so
+  drift now fails loudly instead of quietly misleading a reader.</li>
+</ul>
+
+<h2><span class="num">6</span>What we learned</h2>
+<p>A negative result is a result. The most useful finding is not the 0.735 AUC but the controlled
+comparison behind it: behavioural features carry the signal, and segmentation earns its place through
+interpretability and targeting, not through a spurious accuracy gain. We also learned how much of applied
+machine learning is protocol rather than modelling — temporal windows, train-only fitting and a
+single-use test set decide whether a number means anything. Finally, reproducibility is engineering:
+one structure, committed artefacts, one rebuild command and tests that assert the numbers in the report.</p>
+
+</div>
+
+<div class="footer">
+  <b>Code (reproducible):</b> <code>https://github.com/n0b0dy-jpg/user-centric-clustering-repurchase-prediction</code>
+  · <code>pip install -r requirements.txt &amp;&amp; python scripts/run_all.py</code> ·
+  <b>Dataset:</b> Chen, D. (2012), <i>Online Retail II</i>, UCI Machine Learning Repository, DOI 10.24432/C5CG6D (CC BY 4.0).
+</div>
+
+</body>
+</html>

@@ -8,6 +8,10 @@ a supervised repurchase classifier.
 - **Member B** — traditional modelling: 54-configuration experiment matrix, CV, bootstrap, permutation, McNemar
 - **Member C** — RFM K-Means segmentation, cluster features, PyTorch MLP ablations
 
+📄 **Final two-page report:** [`docs/reports/final/Final_Project_Report.pdf`](docs/reports/final/Final_Project_Report.pdf)
+— its figures are rebuilt from `outputs/` by `docs/reports/final/make_figs.py`, and
+`tests/test_final_report.py` fails if the PDF drifts from the committed numbers.
+
 ## Dataset and protocol
 
 | Item | Value |
@@ -91,6 +95,8 @@ Descriptive association, not a causal effect. Cross-space ARI between RFM and be
 │   ├── MEMBER_C_METHODS.md
 │   ├── REPRODUCIBILITY.md
 │   └── reports/
+│       ├── final/              # the two-page submission: PDF, HTML source, figures
+│       └── *.pdf               # progress reports and Member A's paragraph drafts
 ├── tests/
 └── .gitignore
 ```
@@ -146,6 +152,8 @@ third project report, without retraining anything:
 | `tests/test_clustering_outputs.py` | `K = 2`, 641 / 1,261 customers, 90.95% / 60.67% repurchase rates, silhouette 0.4432, 5% cluster-size rule, leakage guards recorded in metadata |
 | `tests/test_mlp_ablations.py` | five feature sets, the reported test ROC-AUC / PR-AUC per ablation, validation-selected threshold, probability outputs for all 408 test customers, best configuration = RFM + behaviour + distances |
 | `tests/test_modelling_outputs.py` | 6 feature sets × 3 learners × 3 imbalance treatments = 54 configurations, the selected configuration (test AUC 0.7207, CI 0.6706–0.7700), the all-positive baseline |
+| `tests/test_data_pipeline.py` | SMOTE training copy (2,696 × 24, balanced, label last), permutation-null mean 0.503, audit summary 0.747 / p = 0.010 |
+| `tests/test_final_report.py` | the submitted PDF is exactly two pages, prints the repository link, keeps the five required sections and quotes numbers that trace back to `outputs/` |
 | `tests/test_repository_consistency.py` | layout, documentation, legacy-notebook isolation, README numbers and run commands, dependency list |
 
 ## Environment used for the committed results
